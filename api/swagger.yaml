@@ -1,0 +1,616 @@
+openapi: "3.0.3"
+info:
+  title: Billing Engine API
+  description: |
+    Loan billing engine for Amartha - manages loans, payments, outstanding, and delinquency.
+    
+    ## Payment Flow
+    
+    **Recommended (Token-based):**
+    1. `GET /loans/{loanID}/payment-token` - Get server-generated token
+    2. `POST /loans/payments` - Submit payment with token
+    
+    **Legacy (Deprecated):**
+    - `POST /loans/{loanID}/payments` - Submit with client idempotency key
+    
+    See the deprecation notice below for migration details.
+  version: "1.0.0"
+  contact:
+    name: BillingEngine Team
+    email: billing@amartha.com
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
+tags:
+  - name: Health
+    description: Service health check
+  - name: Loans
+    description: Loan management operations
+  - name: Payments
+    description: Payment operations
+  - name: Payments (Legacy)
+    description: Deprecated payment endpoints
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Check if the service is running and healthy
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthCheckResponse"
+              example:
+                status_code: 200
+                message: "service is healthy"
+                data:
+                  status: "healthy"
+                  timestamp: "2026-02-12T10:30:00Z"
+                  service: "BillingEngine"
+                  version: "1.0.0"
+
+  /loans:
+    post:
+      tags:
+        - Loans
+      summary: Create a new loan
+      description: Create a new loan with payment schedule
+      operationId: createLoan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLoanRequest"
+            example:
+              principal: 5000000
+              interest_rate_pct: 10.0
+              tenure_weeks: 50
+              start_date: "2025-01-06T00:00:00Z"
+      responses:
+        "201":
+          description: Loan created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanSuccessResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 400
+                error_message: "total repayment must be evenly divisible by tenure weeks"
+
+  /loans/{loanID}/payment-token:
+    get:
+      tags:
+        - Payments
+      summary: Get payment token
+      description: |
+        Get a server-generated payment token for the next unpaid week.
+        
+        **Token Behavior:**
+        - Expires in 5 minutes (300 seconds)
+        - Only one active token per loan
+        - Calling again returns the same token if not expired
+        - Token is deleted after successful payment
+      operationId: getPaymentToken
+      parameters:
+        - name: loanID
+          in: path
+          required: true
+          description: Unique loan identifier
+          schema:
+            type: string
+          example: "loan-abc123"
+      responses:
+        "200":
+          description: Payment token generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentTokenResponse"
+              example:
+                status_code: 200
+                message: "payment token generated successfully"
+                data:
+                  token: "a1b2c3d4e5f6789012345678901234567890abcdef"
+                  loan_id: "loan-abc123"
+                  week: 1
+                  amount: 110000
+                  expires_at: "2026-02-12T10:35:00Z"
+                  expires_in_seconds: 300
+        "400":
+          description: No outstanding payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 400
+                error_message: "no outstanding weeks to pay"
+        "404":
+          description: Loan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 404
+                error_message: "loan not found"
+
+  /loans/payments:
+    post:
+      tags:
+        - Payments
+      summary: Make payment with token
+      description: |
+        Submit payment using a server-generated token from `/payment-token` endpoint.
+        
+        **Recommended Flow:**
+        1. Call `GET /loans/{loanID}/payment-token`
+        2. Use the returned token in this endpoint
+        
+        The token ensures:
+        - Correct week is being paid
+        - Correct amount is charged
+        - No duplicate payments
+      operationId: makePaymentWithToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MakePaymentWithTokenRequest"
+            example:
+              token: "a1b2c3d4e5f6789012345678901234567890abcdef"
+      responses:
+        "201":
+          description: Payment recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSuccessResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 400
+                error_message: "token is required"
+        "404":
+          description: Token not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 404
+                error_message: "payment token not found or expired"
+        "409":
+          description: Week already paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 409
+                error_message: "week has already been paid"
+        "410":
+          description: Token expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                status_code: 410
+                error_message: "payment token has expired"
+
+  /loans/{loanID}/payments:
+    post:
+      tags:
+        - Payments (Legacy)
+      summary: Make payment (DEPRECATED)
+      deprecated: true
+      description: |
+        ⚠️ **DEPRECATED** - This endpoint is deprecated and will be removed in a future version.
+        
+        **Migration Guide:**
+        1. Use `GET /loans/{loanID}/payment-token` to get a server-generated token
+        2. Use `POST /loans/payments` to submit payment with the token
+        
+        **Why Deprecated:**
+        - Client-controlled idempotency keys can be abused
+        - No server-side rate limiting
+        - Risk of accidental double payments
+        - Client doesn't know which week is being paid
+        
+        **Timeline:**
+        - Deprecation announced: February 2026
+        - Removal planned: September 2026
+      operationId: makePaymentLegacy
+      parameters:
+        - name: loanID
+          in: path
+          required: true
+          description: Unique loan identifier
+          schema:
+            type: string
+          example: "loan-abc123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MakePaymentRequest"
+            example:
+              amount: 110000
+              idempotency_key: "client-generated-key-123"
+      responses:
+        "201":
+          description: Payment recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSuccessResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Loan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /loans/{loanID}/outstanding:
+    get:
+      tags:
+        - Loans
+      summary: Get outstanding amount
+      description: Get the remaining outstanding amount for a loan
+      operationId: getOutstanding
+      parameters:
+        - name: loanID
+          in: path
+          required: true
+          description: Unique loan identifier
+          schema:
+            type: string
+          example: "loan-abc123"
+      responses:
+        "200":
+          description: Outstanding amount retrieved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutstandingResponse"
+              example:
+                status_code: 200
+                message: "outstanding amount retrieved successfully"
+                data:
+                  loan_id: "loan-abc123"
+                  outstanding: 5390000
+        "404":
+          description: Loan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /loans/{loanID}/delinquent:
+    get:
+      tags:
+        - Loans
+      summary: Check delinquency status
+      description: |
+        Check if a loan is currently delinquent.
+        
+        A borrower is considered **delinquent** if they have **2 or more consecutive missed payments**.
+        
+        Once caught up (no 2+ consecutive misses), delinquency status is cleared.
+      operationId: getDelinquent
+      parameters:
+        - name: loanID
+          in: path
+          required: true
+          description: Unique loan identifier
+          schema:
+            type: string
+          example: "loan-abc123"
+      responses:
+        "200":
+          description: Delinquency status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelinquentResponse"
+              example:
+                status_code: 200
+                message: "delinquency status retrieved successfully"
+                data:
+                  loan_id: "loan-abc123"
+                  is_delinquent: false
+        "404":
+          description: Loan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    # Request Schemas
+    CreateLoanRequest:
+      type: object
+      required:
+        - principal
+        - interest_rate_pct
+        - tenure_weeks
+        - start_date
+      properties:
+        principal:
+          type: integer
+          format: int64
+          description: Loan principal amount in smallest currency unit
+          example: 5000000
+        interest_rate_pct:
+          type: number
+          format: float
+          description: Annual interest rate percentage
+          example: 10.0
+        tenure_weeks:
+          type: integer
+          description: Loan tenure in weeks
+          example: 50
+        start_date:
+          type: string
+          format: date-time
+          description: Loan start date (RFC3339 format)
+          example: "2025-01-06T00:00:00Z"
+
+    MakePaymentWithTokenRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          description: Server-generated payment token from /payment-token endpoint
+          example: "a1b2c3d4e5f6789012345678901234567890abcdef"
+
+    MakePaymentRequest:
+      type: object
+      required:
+        - amount
+        - idempotency_key
+      properties:
+        amount:
+          type: integer
+          format: int64
+          description: Payment amount
+          example: 110000
+        idempotency_key:
+          type: string
+          description: Client-generated unique key for idempotency
+          example: "client-generated-key-123"
+
+    # Response Schemas
+    BaseResponse:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          description: HTTP status code
+          example: 200
+        message:
+          type: string
+          description: Human-readable message
+          example: "success"
+
+    ErrorResponse:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          description: HTTP status code
+          example: 400
+        error_message:
+          type: string
+          description: Error description
+          example: "invalid input"
+
+    HealthCheckResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: "healthy"
+                timestamp:
+                  type: string
+                  format: date-time
+                service:
+                  type: string
+                  example: "BillingEngine"
+                version:
+                  type: string
+                  example: "1.0.0"
+
+    LoanSuccessResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/LoanData"
+
+    LoanData:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "loan-abc123"
+        principal:
+          type: integer
+          format: int64
+          example: 5000000
+        interest_rate_pct:
+          type: number
+          example: 10.0
+        tenure_weeks:
+          type: integer
+          example: 50
+        weekly_installment:
+          type: integer
+          format: int64
+          example: 110000
+        total_repayment:
+          type: integer
+          format: int64
+          example: 5500000
+        outstanding:
+          type: integer
+          format: int64
+          example: 5500000
+        status:
+          type: string
+          enum: [ACTIVE, CLOSED]
+          example: "ACTIVE"
+        start_date:
+          type: string
+          format: date-time
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleEntry"
+
+    ScheduleEntry:
+      type: object
+      properties:
+        week:
+          type: integer
+          example: 1
+        amount:
+          type: integer
+          format: int64
+          example: 110000
+        due_date:
+          type: string
+          format: date-time
+
+    PaymentTokenResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: Server-generated payment token
+                  example: "a1b2c3d4e5f6789012345678901234567890abcdef"
+                loan_id:
+                  type: string
+                  example: "loan-abc123"
+                week:
+                  type: integer
+                  description: Week number this token is for
+                  example: 1
+                amount:
+                  type: integer
+                  format: int64
+                  description: Payment amount required
+                  example: 110000
+                expires_at:
+                  type: string
+                  format: date-time
+                  description: Token expiration timestamp
+                expires_in_seconds:
+                  type: integer
+                  description: Seconds until token expires
+                  example: 300
+
+    PaymentSuccessResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/PaymentData"
+
+    PaymentData:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "payment-xyz789"
+        loan_id:
+          type: string
+          example: "loan-abc123"
+        amount:
+          type: integer
+          format: int64
+          example: 110000
+        week:
+          type: integer
+          example: 1
+        paid_at:
+          type: string
+          format: date-time
+        idempotency_key:
+          type: string
+          example: "a1b2c3d4e5f6789012345678901234567890abcdef"
+
+    OutstandingResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                loan_id:
+                  type: string
+                  example: "loan-abc123"
+                outstanding:
+                  type: integer
+                  format: int64
+                  example: 5390000
+
+    DelinquentResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                loan_id:
+                  type: string
+                  example: "loan-abc123"
+                is_delinquent:
+                  type: boolean
+                  example: false
+

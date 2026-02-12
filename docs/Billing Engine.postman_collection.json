@@ -1,0 +1,662 @@
+{
+  "info": {
+    "_postman_id": "4d3befab-eef6-4aef-8d45-fb80fc2b7bb7",
+    "name": "Billing Engine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "10534643"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Health",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/health",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 11 Feb 2026 14:46:56 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "170"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 200,\n    \"message\": \"service is healthy\",\n    \"data\": {\n        \"status\": \"healthy\",\n        \"timestamp\": \"2026-02-11T21:46:56.233126+07:00\",\n        \"service\": \"BillingEngine\",\n        \"version\": \"1.0.0\"\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Loan",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n       \"principal\": 5000000,\n       \"interest_rate_pct\": 10.0,\n       \"tenure_weeks\": 50,\n       \"start_date\": \"2026-01-06T00:00:00Z\"\n     }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/loans",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Create Loan",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n       \"principal\": 5000000,\n       \"interest_rate_pct\": 10.0,\n       \"tenure_weeks\": 50,\n       \"start_date\": \"2025-01-06T00:00:00Z\"\n     }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/loans",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 11 Feb 2026 14:50:51 GMT"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 201,\n    \"message\": \"loan created successfully\",\n    \"data\": {\n        \"id\": \"1764730a-ae5d-0162-6ce2-cd6a4991d186\",\n        \"principal\": 5000000,\n        \"interest_rate_pct\": 10,\n        \"tenure_weeks\": 50,\n        \"weekly_installment\": 110000,\n        \"total_repayment\": 5500000,\n        \"outstanding\": 5500000,\n        \"status\": \"ACTIVE\",\n        \"start_date\": \"2025-01-06T00:00:00Z\",\n        \"schedule\": [\n            {\n                \"week\": 1,\n                \"amount\": 110000,\n                \"due_date\": \"2025-01-13T00:00:00Z\"\n            },\n            {\n                \"week\": 2,\n                \"amount\": 110000,\n                \"due_date\": \"2025-01-20T00:00:00Z\"\n            },\n            {\n                \"week\": 3,\n                \"amount\": 110000,\n                \"due_date\": \"2025-01-27T00:00:00Z\"\n            },\n            {\n                \"week\": 4,\n                \"amount\": 110000,\n                \"due_date\": \"2025-02-03T00:00:00Z\"\n            },\n            {\n                \"week\": 5,\n                \"amount\": 110000,\n                \"due_date\": \"2025-02-10T00:00:00Z\"\n            },\n            {\n                \"week\": 6,\n                \"amount\": 110000,\n                \"due_date\": \"2025-02-17T00:00:00Z\"\n            },\n            {\n                \"week\": 7,\n                \"amount\": 110000,\n                \"due_date\": \"2025-02-24T00:00:00Z\"\n            },\n            {\n                \"week\": 8,\n                \"amount\": 110000,\n                \"due_date\": \"2025-03-03T00:00:00Z\"\n            },\n            {\n                \"week\": 9,\n                \"amount\": 110000,\n                \"due_date\": \"2025-03-10T00:00:00Z\"\n            },\n            {\n                \"week\": 10,\n                \"amount\": 110000,\n                \"due_date\": \"2025-03-17T00:00:00Z\"\n            },\n            {\n                \"week\": 11,\n                \"amount\": 110000,\n                \"due_date\": \"2025-03-24T00:00:00Z\"\n            },\n            {\n                \"week\": 12,\n                \"amount\": 110000,\n                \"due_date\": \"2025-03-31T00:00:00Z\"\n            },\n            {\n                \"week\": 13,\n                \"amount\": 110000,\n                \"due_date\": \"2025-04-07T00:00:00Z\"\n            },\n            {\n                \"week\": 14,\n                \"amount\": 110000,\n                \"due_date\": \"2025-04-14T00:00:00Z\"\n            },\n            {\n                \"week\": 15,\n                \"amount\": 110000,\n                \"due_date\": \"2025-04-21T00:00:00Z\"\n            },\n            {\n                \"week\": 16,\n                \"amount\": 110000,\n                \"due_date\": \"2025-04-28T00:00:00Z\"\n            },\n            {\n                \"week\": 17,\n                \"amount\": 110000,\n                \"due_date\": \"2025-05-05T00:00:00Z\"\n            },\n            {\n                \"week\": 18,\n                \"amount\": 110000,\n                \"due_date\": \"2025-05-12T00:00:00Z\"\n            },\n            {\n                \"week\": 19,\n                \"amount\": 110000,\n                \"due_date\": \"2025-05-19T00:00:00Z\"\n            },\n            {\n                \"week\": 20,\n                \"amount\": 110000,\n                \"due_date\": \"2025-05-26T00:00:00Z\"\n            },\n            {\n                \"week\": 21,\n                \"amount\": 110000,\n                \"due_date\": \"2025-06-02T00:00:00Z\"\n            },\n            {\n                \"week\": 22,\n                \"amount\": 110000,\n                \"due_date\": \"2025-06-09T00:00:00Z\"\n            },\n            {\n                \"week\": 23,\n                \"amount\": 110000,\n                \"due_date\": \"2025-06-16T00:00:00Z\"\n            },\n            {\n                \"week\": 24,\n                \"amount\": 110000,\n                \"due_date\": \"2025-06-23T00:00:00Z\"\n            },\n            {\n                \"week\": 25,\n                \"amount\": 110000,\n                \"due_date\": \"2025-06-30T00:00:00Z\"\n            },\n            {\n                \"week\": 26,\n                \"amount\": 110000,\n                \"due_date\": \"2025-07-07T00:00:00Z\"\n            },\n            {\n                \"week\": 27,\n                \"amount\": 110000,\n                \"due_date\": \"2025-07-14T00:00:00Z\"\n            },\n            {\n                \"week\": 28,\n                \"amount\": 110000,\n                \"due_date\": \"2025-07-21T00:00:00Z\"\n            },\n            {\n                \"week\": 29,\n                \"amount\": 110000,\n                \"due_date\": \"2025-07-28T00:00:00Z\"\n            },\n            {\n                \"week\": 30,\n                \"amount\": 110000,\n                \"due_date\": \"2025-08-04T00:00:00Z\"\n            },\n            {\n                \"week\": 31,\n                \"amount\": 110000,\n                \"due_date\": \"2025-08-11T00:00:00Z\"\n            },\n            {\n                \"week\": 32,\n                \"amount\": 110000,\n                \"due_date\": \"2025-08-18T00:00:00Z\"\n            },\n            {\n                \"week\": 33,\n                \"amount\": 110000,\n                \"due_date\": \"2025-08-25T00:00:00Z\"\n            },\n            {\n                \"week\": 34,\n                \"amount\": 110000,\n                \"due_date\": \"2025-09-01T00:00:00Z\"\n            },\n            {\n                \"week\": 35,\n                \"amount\": 110000,\n                \"due_date\": \"2025-09-08T00:00:00Z\"\n            },\n            {\n                \"week\": 36,\n                \"amount\": 110000,\n                \"due_date\": \"2025-09-15T00:00:00Z\"\n            },\n            {\n                \"week\": 37,\n                \"amount\": 110000,\n                \"due_date\": \"2025-09-22T00:00:00Z\"\n            },\n            {\n                \"week\": 38,\n                \"amount\": 110000,\n                \"due_date\": \"2025-09-29T00:00:00Z\"\n            },\n            {\n                \"week\": 39,\n                \"amount\": 110000,\n                \"due_date\": \"2025-10-06T00:00:00Z\"\n            },\n            {\n                \"week\": 40,\n                \"amount\": 110000,\n                \"due_date\": \"2025-10-13T00:00:00Z\"\n            },\n            {\n                \"week\": 41,\n                \"amount\": 110000,\n                \"due_date\": \"2025-10-20T00:00:00Z\"\n            },\n            {\n                \"week\": 42,\n                \"amount\": 110000,\n                \"due_date\": \"2025-10-27T00:00:00Z\"\n            },\n            {\n                \"week\": 43,\n                \"amount\": 110000,\n                \"due_date\": \"2025-11-03T00:00:00Z\"\n            },\n            {\n                \"week\": 44,\n                \"amount\": 110000,\n                \"due_date\": \"2025-11-10T00:00:00Z\"\n            },\n            {\n                \"week\": 45,\n                \"amount\": 110000,\n                \"due_date\": \"2025-11-17T00:00:00Z\"\n            },\n            {\n                \"week\": 46,\n                \"amount\": 110000,\n                \"due_date\": \"2025-11-24T00:00:00Z\"\n            },\n            {\n                \"week\": 47,\n                \"amount\": 110000,\n                \"due_date\": \"2025-12-01T00:00:00Z\"\n            },\n            {\n                \"week\": 48,\n                \"amount\": 110000,\n                \"due_date\": \"2025-12-08T00:00:00Z\"\n            },\n            {\n                \"week\": 49,\n                \"amount\": 110000,\n                \"due_date\": \"2025-12-15T00:00:00Z\"\n            },\n            {\n                \"week\": 50,\n                \"amount\": 110000,\n                \"due_date\": \"2025-12-22T00:00:00Z\"\n            }\n        ]\n    }\n}"
+        },
+        {
+          "name": "Create Loan 2",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n       \"principal\": 5000000,\n       \"interest_rate_pct\": 10.0,\n       \"tenure_weeks\": 50,\n       \"start_date\": \"2026-01-06T00:00:00Z\"\n     }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/loans",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:29:51 GMT"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 201,\n    \"message\": \"loan created successfully\",\n    \"data\": {\n        \"id\": \"eb8627e3-42a7-c54d-4ed6-41940887c599\",\n        \"principal\": 5000000,\n        \"interest_rate_pct\": 10,\n        \"tenure_weeks\": 50,\n        \"weekly_installment\": 110000,\n        \"total_repayment\": 5500000,\n        \"outstanding\": 5500000,\n        \"status\": \"ACTIVE\",\n        \"start_date\": \"2026-01-06T00:00:00Z\",\n        \"schedule\": [\n            {\n                \"week\": 1,\n                \"amount\": 110000,\n                \"due_date\": \"2026-01-13T00:00:00Z\"\n            },\n            {\n                \"week\": 2,\n                \"amount\": 110000,\n                \"due_date\": \"2026-01-20T00:00:00Z\"\n            },\n            {\n                \"week\": 3,\n                \"amount\": 110000,\n                \"due_date\": \"2026-01-27T00:00:00Z\"\n            },\n            {\n                \"week\": 4,\n                \"amount\": 110000,\n                \"due_date\": \"2026-02-03T00:00:00Z\"\n            },\n            {\n                \"week\": 5,\n                \"amount\": 110000,\n                \"due_date\": \"2026-02-10T00:00:00Z\"\n            },\n            {\n                \"week\": 6,\n                \"amount\": 110000,\n                \"due_date\": \"2026-02-17T00:00:00Z\"\n            },\n            {\n                \"week\": 7,\n                \"amount\": 110000,\n                \"due_date\": \"2026-02-24T00:00:00Z\"\n            },\n            {\n                \"week\": 8,\n                \"amount\": 110000,\n                \"due_date\": \"2026-03-03T00:00:00Z\"\n            },\n            {\n                \"week\": 9,\n                \"amount\": 110000,\n                \"due_date\": \"2026-03-10T00:00:00Z\"\n            },\n            {\n                \"week\": 10,\n                \"amount\": 110000,\n                \"due_date\": \"2026-03-17T00:00:00Z\"\n            },\n            {\n                \"week\": 11,\n                \"amount\": 110000,\n                \"due_date\": \"2026-03-24T00:00:00Z\"\n            },\n            {\n                \"week\": 12,\n                \"amount\": 110000,\n                \"due_date\": \"2026-03-31T00:00:00Z\"\n            },\n            {\n                \"week\": 13,\n                \"amount\": 110000,\n                \"due_date\": \"2026-04-07T00:00:00Z\"\n            },\n            {\n                \"week\": 14,\n                \"amount\": 110000,\n                \"due_date\": \"2026-04-14T00:00:00Z\"\n            },\n            {\n                \"week\": 15,\n                \"amount\": 110000,\n                \"due_date\": \"2026-04-21T00:00:00Z\"\n            },\n            {\n                \"week\": 16,\n                \"amount\": 110000,\n                \"due_date\": \"2026-04-28T00:00:00Z\"\n            },\n            {\n                \"week\": 17,\n                \"amount\": 110000,\n                \"due_date\": \"2026-05-05T00:00:00Z\"\n            },\n            {\n                \"week\": 18,\n                \"amount\": 110000,\n                \"due_date\": \"2026-05-12T00:00:00Z\"\n            },\n            {\n                \"week\": 19,\n                \"amount\": 110000,\n                \"due_date\": \"2026-05-19T00:00:00Z\"\n            },\n            {\n                \"week\": 20,\n                \"amount\": 110000,\n                \"due_date\": \"2026-05-26T00:00:00Z\"\n            },\n            {\n                \"week\": 21,\n                \"amount\": 110000,\n                \"due_date\": \"2026-06-02T00:00:00Z\"\n            },\n            {\n                \"week\": 22,\n                \"amount\": 110000,\n                \"due_date\": \"2026-06-09T00:00:00Z\"\n            },\n            {\n                \"week\": 23,\n                \"amount\": 110000,\n                \"due_date\": \"2026-06-16T00:00:00Z\"\n            },\n            {\n                \"week\": 24,\n                \"amount\": 110000,\n                \"due_date\": \"2026-06-23T00:00:00Z\"\n            },\n            {\n                \"week\": 25,\n                \"amount\": 110000,\n                \"due_date\": \"2026-06-30T00:00:00Z\"\n            },\n            {\n                \"week\": 26,\n                \"amount\": 110000,\n                \"due_date\": \"2026-07-07T00:00:00Z\"\n            },\n            {\n                \"week\": 27,\n                \"amount\": 110000,\n                \"due_date\": \"2026-07-14T00:00:00Z\"\n            },\n            {\n                \"week\": 28,\n                \"amount\": 110000,\n                \"due_date\": \"2026-07-21T00:00:00Z\"\n            },\n            {\n                \"week\": 29,\n                \"amount\": 110000,\n                \"due_date\": \"2026-07-28T00:00:00Z\"\n            },\n            {\n                \"week\": 30,\n                \"amount\": 110000,\n                \"due_date\": \"2026-08-04T00:00:00Z\"\n            },\n            {\n                \"week\": 31,\n                \"amount\": 110000,\n                \"due_date\": \"2026-08-11T00:00:00Z\"\n            },\n            {\n                \"week\": 32,\n                \"amount\": 110000,\n                \"due_date\": \"2026-08-18T00:00:00Z\"\n            },\n            {\n                \"week\": 33,\n                \"amount\": 110000,\n                \"due_date\": \"2026-08-25T00:00:00Z\"\n            },\n            {\n                \"week\": 34,\n                \"amount\": 110000,\n                \"due_date\": \"2026-09-01T00:00:00Z\"\n            },\n            {\n                \"week\": 35,\n                \"amount\": 110000,\n                \"due_date\": \"2026-09-08T00:00:00Z\"\n            },\n            {\n                \"week\": 36,\n                \"amount\": 110000,\n                \"due_date\": \"2026-09-15T00:00:00Z\"\n            },\n            {\n                \"week\": 37,\n                \"amount\": 110000,\n                \"due_date\": \"2026-09-22T00:00:00Z\"\n            },\n            {\n                \"week\": 38,\n                \"amount\": 110000,\n                \"due_date\": \"2026-09-29T00:00:00Z\"\n            },\n            {\n                \"week\": 39,\n                \"amount\": 110000,\n                \"due_date\": \"2026-10-06T00:00:00Z\"\n            },\n            {\n                \"week\": 40,\n                \"amount\": 110000,\n                \"due_date\": \"2026-10-13T00:00:00Z\"\n            },\n            {\n                \"week\": 41,\n                \"amount\": 110000,\n                \"due_date\": \"2026-10-20T00:00:00Z\"\n            },\n            {\n                \"week\": 42,\n                \"amount\": 110000,\n                \"due_date\": \"2026-10-27T00:00:00Z\"\n            },\n            {\n                \"week\": 43,\n                \"amount\": 110000,\n                \"due_date\": \"2026-11-03T00:00:00Z\"\n            },\n            {\n                \"week\": 44,\n                \"amount\": 110000,\n                \"due_date\": \"2026-11-10T00:00:00Z\"\n            },\n            {\n                \"week\": 45,\n                \"amount\": 110000,\n                \"due_date\": \"2026-11-17T00:00:00Z\"\n            },\n            {\n                \"week\": 46,\n                \"amount\": 110000,\n                \"due_date\": \"2026-11-24T00:00:00Z\"\n            },\n            {\n                \"week\": 47,\n                \"amount\": 110000,\n                \"due_date\": \"2026-12-01T00:00:00Z\"\n            },\n            {\n                \"week\": 48,\n                \"amount\": 110000,\n                \"due_date\": \"2026-12-08T00:00:00Z\"\n            },\n            {\n                \"week\": 49,\n                \"amount\": 110000,\n                \"due_date\": \"2026-12-15T00:00:00Z\"\n            },\n            {\n                \"week\": 50,\n                \"amount\": 110000,\n                \"due_date\": \"2026-12-22T00:00:00Z\"\n            }\n        ]\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Outstanding Amount",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/outstanding",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans",
+            "eb8627e3-42a7-c54d-4ed6-41940887c599",
+            "outstanding"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Outstanding Amount",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/outstanding",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "eb8627e3-42a7-c54d-4ed6-41940887c599",
+                "outstanding"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:38:40 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "154"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 200,\n    \"message\": \"outstanding amount retrieved successfully\",\n    \"data\": {\n        \"loan_id\": \"eb8627e3-42a7-c54d-4ed6-41940887c599\",\n        \"outstanding\": 5280000\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Is User Delinquent",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/delinquent",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans",
+            "eb8627e3-42a7-c54d-4ed6-41940887c599",
+            "delinquent"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Is User Delinquent",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/delinquent",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "eb8627e3-42a7-c54d-4ed6-41940887c599",
+                "delinquent"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:38:34 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "153"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 200,\n    \"message\": \"delinquency status retrieved successfully\",\n    \"data\": {\n        \"loan_id\": \"eb8627e3-42a7-c54d-4ed6-41940887c599\",\n        \"is_delinquent\": true\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Payment Token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/payment-token",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans",
+            "eb8627e3-42a7-c54d-4ed6-41940887c599",
+            "payment-token"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Payment Token",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/loans/eb8627e3-42a7-c54d-4ed6-41940887c599/payment-token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "eb8627e3-42a7-c54d-4ed6-41940887c599",
+                "payment-token"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:38:48 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "300"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 200,\n    \"message\": \"payment token generated successfully\",\n    \"data\": {\n        \"token\": \"55211ceca3e769e823dbea30951844b4f8a7e42da61284b7f1744edfe0f0021d\",\n        \"loan_id\": \"eb8627e3-42a7-c54d-4ed6-41940887c599\",\n        \"week\": 3,\n        \"amount\": 110000,\n        \"expires_at\": \"2026-02-12T10:43:48.776921+07:00\",\n        \"expires_in_seconds\": 299\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Payment With Token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"token\": \"55211ceca3e769e823dbea30951844b4f8a7e42da61284b7f1744edfe0f0021d\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/loans/payments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans",
+            "payments"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Payment With Token",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"55211ceca3e769e823dbea30951844b4f8a7e42da61284b7f1744edfe0f0021d\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/loans/payments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "payments"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:39:00 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "312"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 201,\n    \"message\": \"payment recorded successfully\",\n    \"data\": {\n        \"id\": \"a6026b27-878d-0040-f7cd-bc064d92a2a5\",\n        \"loan_id\": \"eb8627e3-42a7-c54d-4ed6-41940887c599\",\n        \"amount\": 110000,\n        \"week\": 3,\n        \"paid_at\": \"2026-02-12T10:39:00+07:00\",\n        \"idempotency_key\": \"55211ceca3e769e823dbea30951844b4f8a7e42da61284b7f1744edfe0f0021d\"\n    }\n}"
+        },
+        {
+          "name": "Payment Already Process",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"55211ceca3e769e823dbea30951844b4f8a7e42da61284b7f1744edfe0f0021d\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/loans/payments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "payments"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:39:05 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "73"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 404,\n    \"error_message\": \"payment token not found or expired\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n       \"amount\": 110000,\n       \"idempotency_key\": \"pay-4\"\n     }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/loans/1764730a-ae5d-0162-6ce2-cd6a4991d186/payments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "loans",
+            "1764730a-ae5d-0162-6ce2-cd6a4991d186",
+            "payments"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Payment",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n       \"amount\": 110000,\n       \"idempotency_key\": \"pay-4\"\n     }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/loans/1764730a-ae5d-0162-6ce2-cd6a4991d186/payments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "loans",
+                "1764730a-ae5d-0162-6ce2-cd6a4991d186",
+                "payments"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Thu, 12 Feb 2026 03:38:04 GMT"
+            },
+            {
+              "key": "Content-Length",
+              "value": "253"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"status_code\": 201,\n    \"message\": \"payment recorded successfully\",\n    \"data\": {\n        \"id\": \"1ca37b30-c8f7-929a-0108-929411646c54\",\n        \"loan_id\": \"1764730a-ae5d-0162-6ce2-cd6a4991d186\",\n        \"amount\": 110000,\n        \"week\": 4,\n        \"paid_at\": \"2026-02-12T10:38:04+07:00\",\n        \"idempotency_key\": \"pay-4\"\n    }\n}"
+        }
+      ]
+    }
+  ]
+}

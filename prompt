@@ -1,0 +1,187 @@
+You are a Senior Backend Engineer specialized in Fintech systems.
+Build a production-grade Billing Engine for a Loan System using Go, following Clean Architecture and Domain-Driven Design (DDD).
+
+================================================================================
+BUSINESS CONTEXT
+================================================================================
+We provide loans with the following characteristics:
+- Tenure: 50 weeks
+- Principal: Rp 5,000,000
+- Flat interest: 10% per annum
+- Total payable = 5,500,000
+- Weekly installment = 110,000
+- Borrower can only pay EXACT weekly installment amount or not pay at all
+- Borrower pays weekly
+- Missed payments are NOT waived
+- If borrower misses payment for 2 CONSECUTIVE weeks → borrower is DELINQUENT
+- Outstanding amount = total payable − total paid
+- At end of loan, outstanding must be exactly 0
+
+================================================================================
+CORE DESIGN PRINCIPLES (MANDATORY)
+================================================================================
+1. Money Handling
+- ALL monetary values MUST use integer (int64) representing smallest unit (rupiah)
+- Floating point is strictly forbidden
+
+2. Outstanding Handling
+- Outstanding is a DERIVED VALUE conceptually
+- Store outstanding in DB as a CACHED value for read performance
+- The system MUST be able to recompute outstanding from payment history for audit/recovery
+
+3. Idempotency
+- Payment must be idempotent
+- Duplicate payment requests MUST NOT double-apply payments
+- Use payment_id to guarantee idempotency
+
+4. Time Handling
+- Time must be injected via Clock interface
+- No direct usage of time.Now() inside domain logic
+
+5. Scheduler / Recalculation
+- Implement a background recalculation usecase (not real-time)
+- Scheduler exists as a SAFETY NET, not primary logic
+- Scheduler recomputes outstanding from payment history and detects mismatches
+- Scheduler should be designed to run selectively or daily (explain in README)
+
+================================================================================
+FUNCTIONAL REQUIREMENTS
+================================================================================
+Implement the following features:
+
+1. Loan Schedule
+- Generate immutable weekly repayment schedule
+- Schedule MUST NOT change after loan creation
+
+2. Payments
+- Accept payment only if amount equals weekly installment
+- Apply payment to earliest unpaid week
+- Reject overpayment or underpayment
+- Enforce idempotency
+
+3. Outstanding
+- Return cached outstanding for read operations
+- Provide recomputation logic from payment history
+
+4. Delinquency
+- Borrower is delinquent if they miss payment for 2 consecutive weeks
+- Delinquency is a derived state, not a stored boolean
+- Clearly define recovery behavior when borrower resumes payment
+
+================================================================================
+ARCHITECTURE REQUIREMENTS
+================================================================================
+- Clean Architecture
+- Domain-Driven Design (rich domain model, no anemic entities)
+- Clear separation of:
+  - Domain
+  - Application / Usecase
+  - Interface / Delivery (HTTP)
+  - Infrastructure
+- Domain MUST NOT depend on:
+  - HTTP
+  - Database
+  - Frameworks
+
+================================================================================
+TECHNICAL STACK
+================================================================================
+Language:
+- Go (idiomatic Go)
+- Go modules
+
+HTTP:
+- Use go-chi/chi
+- Explain why chi is chosen in README
+
+Testing:
+- testing + testify
+- Table-driven unit tests
+- Manual or testify mocks
+
+Concurrency:
+- Use goroutines ONLY where it provides clear benefit
+- Explicitly explain concurrency usage (or non-usage)
+
+================================================================================
+DOMAIN MODELING (MANDATORY)
+================================================================================
+Model the following as domain concepts:
+- Loan (aggregate root)
+- RepaymentSchedule
+- Payment
+- Money (value object)
+- DelinquencyStatus (derived)
+- Clock (interface)
+
+ALL business rules MUST live inside domain layer.
+
+================================================================================
+API REQUIREMENTS
+================================================================================
+Expose REST APIs:
+- Create Loan
+- Make Payment
+- Get Outstanding
+- Get Delinquent Status
+
+Requirements:
+- Proper HTTP status codes
+- Clear error responses
+- Input validation
+- Idempotent payment endpoint
+
+================================================================================
+SWAGGER / OPENAPI
+================================================================================
+- Provide OpenAPI (Swagger) contract in YAML
+- Include schemas, examples, and error responses
+
+================================================================================
+TESTING REQUIREMENTS
+================================================================================
+Unit tests MUST cover:
+- Happy path payment
+- Missed payment
+- Consecutive missed payment delinquency
+- Outstanding calculation
+- Idempotency
+- Edge cases
+
+Tests MUST:
+- Be deterministic
+- NOT depend on real time
+- NOT depend on HTTP or DB
+
+================================================================================
+README REQUIREMENTS
+================================================================================
+README.md MUST include:
+- Project overview
+- Architecture explanation
+- Why chi is used
+- Folder structure
+- How to run application
+- How to run tests
+- Scheduler / recalculation strategy explanation
+- Key design decisions
+- Assumptions
+- Trade-offs
+
+================================================================================
+DELIVERABLE
+================================================================================
+Output:
+- Full Go project (multiple files)
+- Unit tests
+- Swagger YAML
+- README.md
+
+IMPORTANT RULES:
+- DO NOT use float for money
+- DO NOT put business logic in handlers
+- DO NOT over-engineer
+- DO NOT skip tests
+- DO NOT hide assumptions
+
+The result should be readable, auditable, and reviewable by a senior fintech engineer.
